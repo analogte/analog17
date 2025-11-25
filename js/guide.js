@@ -5,14 +5,31 @@
  * Initialize guide page features
  */
 function initGuidePage() {
-    if (!document.querySelector('.currency-converter') && !document.querySelector('.weather-widget')) {
+    const hasCurrencyConverter = document.querySelector('.currency-converter');
+    const hasWeatherWidget = document.querySelector('.weather-widget');
+    const hasQuiz = document.querySelectorAll('.quiz-option').length > 0;
+    const hasTravelTips = document.querySelectorAll('.tip-card').length > 0;
+
+    if (!hasCurrencyConverter && !hasWeatherWidget && !hasQuiz && !hasTravelTips) {
         return;
     }
 
-    initCurrencyConverter();
-    initWeatherWidget();
-    initDestinationQuiz();
-    
+    if (hasCurrencyConverter) {
+        initCurrencyConverter();
+    }
+
+    if (hasWeatherWidget) {
+        initWeatherWidget();
+    }
+
+    if (hasQuiz) {
+        initDestinationQuiz();
+    }
+
+    if (hasTravelTips) {
+        initTravelTips();
+    }
+
     console.log('✓ Guide page initialized');
 }
 

@@ -1,30 +1,26 @@
 // Culture Page Module
 // Handles Thai phrase book and cultural information
 
-const thaiPhrases = [
-    { thai: "สวัสดี", roman: "Sawasdee", english: "Hello" },
-    { thai: "ขอบคุณ", roman: "Khop Khun", english: "Thank you" },
-    { thai: "ขอโทษ", roman: "Khor Thot", english: "Sorry/Excuse me" },
-    { thai: "เท่าไหร่", roman: "Tao Rai?", english: "How much?" },
-    { thai: "อร่อย", roman: "Aroi", english: "Delicious" },
-    { thai: "ไม่เผ็ด", roman: "Mai Phet", english: "Not spicy" },
-    { thai: "ห้องน้ำ", roman: "Hong Nam", english: "Bathroom" },
-    { thai: "ช่วยด้วย", roman: "Chuay Duay", english: "Help!" },
-    { thai: "ใช่", roman: "Chai", english: "Yes" },
-    { thai: "ไม่ใช่", roman: "Mai Chai", english: "No" },
-    { thai: "ไม่เป็นไร", roman: "Mai Pen Rai", english: "No problem/It's okay" },
-    { thai: "สบายดีไหม", roman: "Sabai Dee Mai?", english: "How are you?" }
-];
-
 let currentPhraseIndex = 0;
 
 /**
  * Initialize culture page features
  */
 function initCulturePage() {
-    if (!document.querySelector('.phrase-card')) return;
+    // Check if culture page elements exist
+    const hasPhraseCard = document.querySelector('.phrase-card');
+    const hasAccordion = document.querySelectorAll('.accordion-button').length > 0;
 
-    initPhraseBook();
+    if (!hasPhraseCard && !hasAccordion) return;
+
+    if (hasPhraseCard) {
+        initPhraseBook();
+    }
+
+    if (hasAccordion) {
+        initCulturalTips();
+    }
+
     console.log('✓ Culture page initialized');
 }
 
@@ -40,6 +36,14 @@ function initPhraseBook() {
     const playBtn = document.getElementById('play-audio');
 
     if (!thaiText) return;
+
+    // Get phrases from data loader
+    const thaiPhrases = getPhrases();
+
+    if (thaiPhrases.length === 0) {
+        console.warn('No Thai phrases loaded');
+        return;
+    }
 
     // Display current phrase
     function displayPhrase() {

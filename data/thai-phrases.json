@@ -1,0 +1,62 @@
+[
+    {
+        "thai": "สวัสดี",
+        "roman": "Sawasdee",
+        "english": "Hello"
+    },
+    {
+        "thai": "ขอบคุณ",
+        "roman": "Khop Khun",
+        "english": "Thank you"
+    },
+    {
+        "thai": "ขอโทษ",
+        "roman": "Khor Thot",
+        "english": "Sorry/Excuse me"
+    },
+    {
+        "thai": "เท่าไหร่",
+        "roman": "Tao Rai?",
+        "english": "How much?"
+    },
+    {
+        "thai": "อร่อย",
+        "roman": "Aroi",
+        "english": "Delicious"
+    },
+    {
+        "thai": "ไม่เผ็ด",
+        "roman": "Mai Phet",
+        "english": "Not spicy"
+    },
+    {
+        "thai": "ห้องน้ำ",
+        "roman": "Hong Nam",
+        "english": "Bathroom"
+    },
+    {
+        "thai": "ช่วยด้วย",
+        "roman": "Chuay Duay",
+        "english": "Help!"
+    },
+    {
+        "thai": "ใช่",
+        "roman": "Chai",
+        "english": "Yes"
+    },
+    {
+        "thai": "ไม่ใช่",
+        "roman": "Mai Chai",
+        "english": "No"
+    },
+    {
+        "thai": "ไม่เป็นไร",
+        "roman": "Mai Pen Rai",
+        "english": "No problem/It's okay"
+    },
+    {
+        "thai": "สบายดีไหม",
+        "roman": "Sabai Dee Mai?",
+        "english": "How are you?"
+    }
+]

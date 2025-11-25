@@ -3,39 +3,43 @@
 
 let provincesData = [];
 let destinationsData = [];
+let phrasesData = [];
 let dataLoaded = false;
 
 /**
  * Load data from JSON files
- * @returns {Promise<{provinces: Array, destinations: Array}>}
+ * @returns {Promise<{provinces: Array, destinations: Array, phrases: Array}>}
  */
 async function loadData() {
     if (dataLoaded) {
-        return { provinces: provincesData, destinations: destinationsData };
+        return { provinces: provincesData, destinations: destinationsData, phrases: phrasesData };
     }
 
     try {
-        const [provincesRes, destinationsRes] = await Promise.all([
+        const [provincesRes, destinationsRes, phrasesRes] = await Promise.all([
             fetch('data/provinces.json'),
-            fetch('data/destinations.json')
+            fetch('data/destinations.json'),
+            fetch('data/thai-phrases.json')
         ]);
 
-        if (!provincesRes.ok || !destinationsRes.ok) {
+        if (!provincesRes.ok || !destinationsRes.ok || !phrasesRes.ok) {
             throw new Error('Failed to fetch data files');
         }
 
         provincesData = await provincesRes.json();
         destinationsData = await destinationsRes.json();
+        phrasesData = await phrasesRes.json();
         dataLoaded = true;
 
         console.log(`✓ Loaded ${provincesData.length} provinces`);
         console.log(`✓ Loaded ${destinationsData.length} destinations`);
+        console.log(`✓ Loaded ${phrasesData.length} Thai phrases`);
 
-        return { provinces: provincesData, destinations: destinationsData };
+        return { provinces: provincesData, destinations: destinationsData, phrases: phrasesData };
     } catch (error) {
         console.error('❌ Error loading data:', error);
         showNotification('⚠️ Error loading data. Please refresh the page.', 'error');
-        return { provinces: [], destinations: [] };
+        return { provinces: [], destinations: [], phrases: [] };
     }
 }
 
@@ -79,4 +83,12 @@ function getDestinationById(id) {
  */
 function getOpenDestinations() {
     return destinationsData.filter(d => d.isOpen === true);
+}
+
+/**
+ * Get Thai phrases data
+ * @returns {Array}
+ */
+function getPhrases() {
+    return phrasesData;
 }

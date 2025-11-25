@@ -1,13 +1,54 @@
 // Destinations Page Module
 // Handles destination cards, map, search and filters
 
-// Global filter state
-let currentFilters = {
-    search: '',
-    province: '',
-    category: '',
-    sort: 'rating'
-};
+// Encapsulated module state
+const DestinationsModule = (function() {
+    // Private state
+    let currentFilters = {
+        search: '',
+        province: '',
+        category: '',
+        sort: 'rating'
+    };
+
+    let mapInstance = null;
+
+    /**
+     * Get current filters
+     * @returns {Object}
+     */
+    function getCurrentFilters() {
+        return { ...currentFilters };
+    }
+
+    /**
+     * Update filters
+     * @param {Object} filters
+     */
+    function updateFilters(filters) {
+        currentFilters = { ...currentFilters, ...filters };
+    }
+
+    /**
+     * Reset filters
+     */
+    function resetFilters() {
+        currentFilters = {
+            search: '',
+            province: '',
+            category: '',
+            sort: 'rating'
+        };
+    }
+
+    return {
+        getCurrentFilters,
+        updateFilters,
+        resetFilters,
+        getMapInstance: () => mapInstance,
+        setMapInstance: (map) => { mapInstance = map; }
+    };
+})();
 
 /**
  * Initialize Leaflet map with destination markers
@@ -15,6 +56,13 @@ let currentFilters = {
 function initLeafletMap() {
     const mapContainer = document.getElementById('leaflet-map');
     if (!mapContainer) return;
+
+    // Check if Leaflet is loaded
+    if (typeof L === 'undefined') {
+        console.error('❌ Leaflet library is not loaded');
+        showNotification('⚠️ Map library failed to load', 'error');
+        return;
+    }
 
     const openDestinations = getOpenDestinations();
     if (openDestinations.length === 0) {
@@ -24,6 +72,7 @@ function initLeafletMap() {
 
     // Initialize map centered on Thailand
     const map = L.map('leaflet-map').setView([13.7563, 100.5018], 6);
+    DestinationsModule.setMapInstance(map);
 
     // Add OpenStreetMap tiles
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -45,9 +94,9 @@ function initLeafletMap() {
         const marker = L.marker([dest.coordinates.lat, dest.coordinates.lng], { icon: customIcon })
             .bindPopup(`
                 <div style="text-align: center; padding: 8px;">
-                    <h3 style="font-weight: bold; font-size: 16px; margin-bottom: 4px;">${dest.nameEn}</h3>
-                    <p style="color: #666; font-size: 13px; margin-bottom: 8px;">${dest.nameTh}</p>
-                    <button onclick="scrollToElement('${dest.id}', '${dest.nameEn}')" 
+                    <h3 style="font-weight: bold; font-size: 16px; margin-bottom: 4px;">${escapeHtml(dest.nameEn)}</h3>
+                    <p style="color: #666; font-size: 13px; margin-bottom: 8px;">${escapeHtml(dest.nameTh)}</p>
+                    <button class="view-details-btn" data-dest-id="${escapeHtml(dest.id)}" data-dest-name="${escapeHtml(dest.nameEn)}"
                             style="background: #0D4F4C; color: white; padding: 6px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px;">
                         View Details
                     </button>
@@ -57,11 +106,19 @@ function initLeafletMap() {
             })
             .addTo(map);
 
-        // Add click event
-        marker.on('click', () => {
-            setTimeout(() => {
-                scrollToElement(dest.id, dest.nameEn);
-            }, 100);
+        // Add click event using delegation
+        marker.on('popupopen', () => {
+            const popup = marker.getPopup();
+            const popupElement = popup.getElement();
+            const viewBtn = popupElement.querySelector('.view-details-btn');
+
+            if (viewBtn) {
+                viewBtn.addEventListener('click', () => {
+                    const destId = viewBtn.dataset.destId;
+                    const destName = viewBtn.dataset.destName;
+                    scrollToElement(destId, destName);
+                });
+            }
         });
     });
 
@@ -72,40 +129,43 @@ function initLeafletMap() {
  * Create destination cards dynamically from JSON data
  * @param {Object} filters - Filter options
  */
-function createDestinationCards(filters = currentFilters) {
+function createDestinationCards(filters = null) {
     const container = document.getElementById('destinations-grid');
     if (!container) return;
+
+    // Use module filters if not provided
+    const currentFilters = filters || DestinationsModule.getCurrentFilters();
 
     let filteredDestinations = [...getDestinations()];
 
     // Apply search filter
-    if (filters.search) {
-        const searchLower = filters.search.toLowerCase();
+    if (currentFilters.search) {
+        const searchLower = currentFilters.search.toLowerCase();
         filteredDestinations = filteredDestinations.filter(d =>
             d.nameEn.toLowerCase().includes(searchLower) ||
-            d.nameTh.includes(filters.search) ||
+            d.nameTh.includes(currentFilters.search) ||
             d.description.toLowerCase().includes(searchLower) ||
             d.category.some(c => c.toLowerCase().includes(searchLower))
         );
     }
 
     // Apply province filter
-    if (filters.province) {
+    if (currentFilters.province) {
         filteredDestinations = filteredDestinations.filter(d =>
-            d.provinceId === filters.province
+            d.provinceId === currentFilters.province
         );
     }
 
     // Apply category filter
-    if (filters.category) {
+    if (currentFilters.category) {
         filteredDestinations = filteredDestinations.filter(d =>
-            d.category.includes(filters.category)
+            d.category.includes(currentFilters.category)
         );
     }
 
     // Apply sorting
     filteredDestinations.sort((a, b) => {
-        switch (filters.sort) {
+        switch (currentFilters.sort) {
             case 'rating':
                 return (b.rating || 0) - (a.rating || 0);
             case 'name':
@@ -244,13 +304,13 @@ function initSearchAndFilters() {
 
     // Search functionality with debounce
     const debouncedSearch = debounce(() => {
-        currentFilters.search = searchInput.value;
+        DestinationsModule.updateFilters({ search: searchInput.value });
         createDestinationCards();
     }, 300);
 
     searchInput.addEventListener('input', (e) => {
         debouncedSearch();
-        
+
         // Show/hide clear button
         if (clearSearchBtn) {
             clearSearchBtn.style.display = e.target.value ? 'block' : 'none';
@@ -261,7 +321,7 @@ function initSearchAndFilters() {
     if (clearSearchBtn) {
         clearSearchBtn.addEventListener('click', () => {
             searchInput.value = '';
-            currentFilters.search = '';
+            DestinationsModule.updateFilters({ search: '' });
             clearSearchBtn.style.display = 'none';
             createDestinationCards();
         });
@@ -270,7 +330,7 @@ function initSearchAndFilters() {
     // Province filter
     if (provinceFilter) {
         provinceFilter.addEventListener('change', (e) => {
-            currentFilters.province = e.target.value;
+            DestinationsModule.updateFilters({ province: e.target.value });
             createDestinationCards();
         });
     }
@@ -278,7 +338,7 @@ function initSearchAndFilters() {
     // Category filter
     if (categoryFilter) {
         categoryFilter.addEventListener('change', (e) => {
-            currentFilters.category = e.target.value;
+            DestinationsModule.updateFilters({ category: e.target.value });
             createDestinationCards();
         });
     }
@@ -286,7 +346,7 @@ function initSearchAndFilters() {
     // Sort filter
     if (sortFilter) {
         sortFilter.addEventListener('change', (e) => {
-            currentFilters.sort = e.target.value;
+            DestinationsModule.updateFilters({ sort: e.target.value });
             createDestinationCards();
         });
     }
@@ -294,25 +354,36 @@ function initSearchAndFilters() {
     // Reset filters
     if (resetBtn) {
         resetBtn.addEventListener('click', () => {
-            currentFilters = {
-                search: '',
-                province: '',
-                category: '',
-                sort: 'rating'
-            };
-            
+            DestinationsModule.resetFilters();
+
             searchInput.value = '';
             if (provinceFilter) provinceFilter.value = '';
             if (categoryFilter) categoryFilter.value = '';
             if (sortFilter) sortFilter.value = 'rating';
             if (clearSearchBtn) clearSearchBtn.style.display = 'none';
-            
+
             createDestinationCards();
             showNotification('Filters reset', 'success');
         });
     }
 
     console.log('✓ Search and filters initialized');
+}
+
+/**
+ * Escape HTML to prevent XSS attacks
+ * @param {string} text
+ * @returns {string}
+ */
+function escapeHtml(text) {
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    return String(text).replace(/[&<>"']/g, (m) => map[m]);
 }
 
 /**
@@ -325,6 +396,6 @@ async function initDestinationsPage() {
     createDestinationCards();
     initLeafletMap();
     initSearchAndFilters();
-    
+
     console.log('✓ Destinations page initialized');
 }
