@@ -155,13 +155,21 @@ function createDestinationCards(filters = currentFilters) {
  * @returns {string} HTML string
  */
 function createDestinationCard(dest) {
+    // Generate image URL based on destination name and category
+    const imageKeyword = encodeURIComponent(dest.nameEn.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-'));
+    const categoryKeyword = dest.category[0];
+    const imageUrl = `https://images.unsplash.com/photo-1?auto=format&fit=crop&w=800&h=600&q=80`;
+
+    // Use Picsum as a reliable placeholder
+    const destinationImageUrl = `https://picsum.photos/seed/${dest.id}/800/600`;
+
     return `
         <div id="${dest.id}" class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300">
             <div class="relative h-64 bg-gradient-to-br from-teal-400 to-teal-600">
-                <img src="images/destinations/${dest.images[0]}" 
-                     alt="${dest.nameEn}" 
+                <img src="${destinationImageUrl}"
+                     alt="${dest.nameEn}"
                      class="w-full h-full object-cover"
-                     onerror="this.style.display='none';">
+                     loading="lazy">
                 <div class="absolute top-4 right-4">
                     <span class="bg-teal-700 text-white px-3 py-1 rounded-full text-sm capitalize">
                         ${dest.category[0]}
