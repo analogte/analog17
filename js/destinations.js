@@ -158,10 +158,10 @@ function createDestinationCard(dest) {
     return `
         <div id="${dest.id}" class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300">
             <div class="relative h-64 bg-gradient-to-br from-teal-400 to-teal-600">
-                <img src="images/destinations/${dest.images[0]}" 
-                     alt="${dest.nameEn}" 
+                <img src="https://source.unsplash.com/800x600/?${dest.category[0]},thailand"
+                     alt="${dest.nameEn}"
                      class="w-full h-full object-cover"
-                     onerror="this.style.display='none';">
+                     loading="lazy">
                 <div class="absolute top-4 right-4">
                     <span class="bg-teal-700 text-white px-3 py-1 rounded-full text-sm capitalize">
                         ${dest.category[0]}
